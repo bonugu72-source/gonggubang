@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>공구방</title>
+<meta name="claude:search" content="공구방: 친구들의 단체 그림이 떠오르는 시작 화면에서 출발해, 대학 도서관에 갇힌 열한 학생의 하룻밤을 그린 한국어 선택지형 좀비 생존 게임. 플레이어의 선택이 신뢰, 공포, 통제, 식량을 바꾸고 열세 가지 결말로 갈린다. 짙은 와인색 밤의 도서관 그림과 흰 도서카드 모양의 글 화면. 비주얼 노벨, 텍스트 어드벤처, 인터랙티브 픽션.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2b0d12;--wall:#4a1820;--pale:#f3dfe1;--card:#f5f5f2;--ink:#1f1114;--red:#a3182b;--exit:#19c37d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--pale);font:17px/1.75 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--exit);outline-offset:2px}
+html,body{height:100%;overflow:hidden}main{max-width:880px;margin:auto;height:100vh;height:100dvh;display:flex;flex-direction:column}main>*{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#title{position:fixed;inset:0;z-index:5;overflow:auto;background:var(--bg);display:grid;justify-items:center;align-content:center;gap:14px;padding:16px;text-align:center}
+#title[hidden]{display:none}
+#title img{display:block;height:min(62vh,calc((100vw - 48px)*1.5));height:min(62dvh,calc((100vw - 48px)*1.5));width:auto;border:6px solid var(--card);border-radius:4px;animation:up 1.6s cubic-bezier(.2,.8,.2,1) both}
+#title h1{user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:default;font-size:52px;animation:in .7s 1s both}#title nav{display:grid;gap:8px;width:min(320px,100%);animation:in .7s 1.4s both}
+#title nav button{border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:600;padding:8px 16px}#title nav .sub{background:#5c2630}#title nav button:hover{filter:brightness(1.2)}#title nav [hidden]{display:none}
+@keyframes up{from{opacity:0;transform:translateY(38vh) scale(.92)}}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+</style>
+<section id="title"><img src="cover.jpg" width="1024" height="1536" alt="친구들이 네 컷 사진처럼 모여 브이를 하고 있는 만화 그림"><h1>공구방</h1><nav><button id="go">게임 시작</button><button id="cont" hidden>이어하기</button><button id="again" class="sub" hidden>공구방 FOREVER 다시 보기</button></nav></section>
+<main>
+<style>
+header{white-space:nowrap;display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+header h1{font-size:26px}#home{border:0!important;padding:0!important;font-size:26px!important}header button{background:none;border:1px solid #8b4a54;border-radius:4px;padding:4px 12px;font-size:15px}
+header button:disabled{opacity:.35;cursor:default}
+#bookb{margin:0 auto 0 10px;background:var(--red)!important;border-color:var(--red)!important;font-weight:600}#undo b{font-weight:400}#undo svg{display:none}@media(max-width:400px){#undo b{display:none}#undo svg{display:block}}
+header span{display:flex;gap:6px}#snd{padding:4px 0!important;width:44px;display:grid;place-items:center}#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}@media(max-width:420px){header button{padding:4px 9px!important;font-size:14px!important}#snd{padding:4px 0!important}#home{font-size:24px!important;padding:0!important}}
+#art{display:block;width:100%;height:auto;max-height:36vh;background:#1c070b}@media(max-height:760px){#art{max-height:25vh}}@media(max-height:640px){#art{max-height:20vh}}
+#names{text-align:center;font-size:14px;background:#1c070b;padding:2px 0;line-height:1.55}
+#names div{display:flex;justify-content:center}#names span{width:16.66%}
+#names .x{opacity:.45;text-decoration:line-through}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:6px 16px 10px;font-size:14px;line-height:1.5}
+#stats i{display:block;height:6px;background:#5c2630;margin-top:2px}#stats i b{display:block;height:100%;background:var(--pale);transition:width .5s}
+#stats .f b{background:#ff5a6e}
+</style>
+<header><h1><button id="home" aria-label="공구방 시작 화면으로">공구방</button></h1><button id="bookb" aria-haspopup="dialog">소설</button><span><button id="snd" aria-label="배경 음악" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path class="on" d="M16 8q3 4 0 8M18.5 5q6 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="endb" aria-haspopup="dialog">결말 0/13</button><button id="undo" aria-label="이전 선택"><b>이전 선택</b><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5L4 10l5 5M5 10h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span></header>
+<svg id="art" viewBox="0 0 840 460" role="img" aria-label="밤의 도서관과 열한 학생"></svg>
+<div id="names"></div><div id="stats"></div>
+<style>
+#card em{font-style:normal;font-weight:600;color:#c00d26}
+#card{font-size:19px;flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:var(--card);color:var(--ink);margin:0 16px 16px;padding:14px clamp(16px,5vw,44px) 14px;border-radius:4px;border-top:8px solid var(--red);line-height:1.65}
+#card{position:relative}#card .back{position:absolute;top:0;right:8px;z-index:1;background:none;border:0;color:#6b303a;font-size:14px;text-decoration:underline}
+#tx{flex:1 1 0;min-height:0;overflow-y:auto}
+#card h2{font-size:clamp(25px,5vw,36px);margin-bottom:8px}#card .tm{font-weight:600;color:var(--red);margin:0;font-size:16px}
+#card p{margin:0 0 10px;max-width:38em}#card .say{padding-left:1em}.say b{margin-right:.5em}
+#card .fx{font-weight:600;font-size:17px;color:var(--red)}
+#ch{flex:none;display:grid;gap:7px;padding-top:8px}#ch.pg{grid-template-columns:auto 1fr}#ch.pg.one{grid-template-columns:1fr}
+#ch button{text-align:left;background:var(--ink);color:#fff;border:0;border-radius:4px;padding:8px 14px;line-height:1.4}
+#ch button:hover:not(:disabled){background:var(--red)}#ch.pg button{text-align:center}
+#ch button:disabled{background:#d9d7d3;color:#5d5557;cursor:default}#ch small{display:block;font-size:14px}
+@media(max-width:600px),(max-height:760px){#card{font-size:18px;padding-block:10px}#ch{gap:5px}#ch button{font-size:16.5px;padding:6px 12px}}
+#ends{position:fixed;inset:0;z-index:4;overflow-y:auto;background:var(--bg);padding:16px max(16px,calc(50vw - 424px)) 32px}#ends[hidden]{display:none}
+#ends .top{display:flex;justify-content:space-between;align-items:center}#ends .top button{background:var(--red);color:#fff;border:0;border-radius:4px;padding:4px 18px}
+#ends h2{font-size:26px}#ends h3{margin:20px 0 0;font-size:17px}#ends ul{list-style:none;padding:0;margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 24px}
+#ends li{border-top:1px solid #6b303a;padding:6px 0;font-size:15px;line-height:1.5}#ends li b{display:block;font-size:17px}#ends li:not(.on){color:#cfa9ae}
+#ends ol{padding-left:1.4em;margin:8px 0 0;font-size:15px}
+</style>
+<section id="card" aria-live="polite" tabindex="-1" style="outline:0"></section>
+</main>
+<section id="ends" role="dialog" aria-label="찾은 결말" hidden></section>
+<style>
+#ask{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(20,4,8,.72)}#ask[hidden],#fin[hidden],#load[hidden]{display:none}
+#ask div{background:var(--card);color:var(--ink);border-top:10px solid var(--red);border-radius:4px;padding:22px 24px;width:min(420px,100%);font-size:18px;line-height:1.6;animation:in .5s both}
+#ask small{color:var(--red);font-weight:600;font-size:16px}#ask h2{font-size:30px;margin:2px 0 10px}#ask p{margin:0 0 18px}
+#ask button{display:block;width:100%;border:0;border-radius:4px;background:var(--red);color:#fff;font-weight:600;margin-top:8px}#ask #no{background:#e2dedb;color:var(--ink)}
+#fin{position:fixed;inset:0;z-index:9;background:#12060a;overflow:hidden;color:#fff;text-align:center}
+#load{position:absolute;inset:0;display:grid;place-items:center}
+#pile img{position:absolute;inset:0;margin:auto;max-width:94vw;max-height:86vh;width:auto;height:auto;box-shadow:0 8px 30px rgba(0,0,0,.6);transform:rotate(var(--r));transition:transform .55s cubic-bezier(.5,0,.8,.4),opacity .55s}
+#pile .goL{transform:translate(-70vw,-12vh) rotate(-24deg) scale(.8);opacity:0}#pile .goR{transform:translate(70vw,-12vh) rotate(24deg) scale(.8);opacity:0}
+#jig{position:absolute;inset:0;width:100%;height:100%;z-index:10}
+#forever{position:absolute;inset:0;z-index:11;display:grid;place-content:center;gap:28px;padding:16px;pointer-events:none;background:radial-gradient(closest-side,rgba(18,6,10,.86),rgba(18,6,10,0));opacity:0;transition:opacity 1.6s}
+#forever h2{font-size:clamp(52px,13vw,120px);line-height:1.05;transform:translateY(60px);transition:transform 2s cubic-bezier(.2,.8,.2,1)}
+#fin.say #forever,#fin.end #forever{opacity:1}#fin.say h2{transform:none}
+#bye{justify-self:center;pointer-events:none;background:none;border:1px solid #fff;border-radius:4px;padding:6px 22px;opacity:0;transition:opacity 1s}#fin.end #bye{opacity:1;pointer-events:auto}
+</style>
+<style>
+#book{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:var(--bg)}#book[hidden]{display:none}
+#book .bar{flex:none;display:flex;gap:6px;align-items:center;padding:10px max(16px,calc(50vw - 360px))}
+#book button{border:1px solid #8b4a54;border-radius:4px;background:none;padding:4px 14px;font-size:16px}#book [aria-pressed=true]{background:var(--card);color:var(--ink);border-color:var(--card);font-weight:600}
+#eps{display:flex;gap:6px;margin-right:auto;overflow-x:auto}#eps button{flex:none}#book #shut{background:var(--red);border-color:var(--red)}
+#page{flex:1 1 0;min-height:0;overflow-y:auto;background:var(--card);color:var(--ink);padding:28px max(20px,calc(50vw - 340px)) 40px;font-size:var(--fs,18px);line-height:1.9;outline:0}
+#page h2{font-size:36px;margin-bottom:22px}#page p{margin:0 0 .75em}#page .d{margin-top:1.15em}#page .brk{text-align:center;margin:2em 0;color:var(--red);font-weight:600}
+#page .msg{border:1px solid #cfc6c4;border-radius:4px;padding:8px 14px;font-weight:600}#page .tm{font-weight:600;color:var(--red)}
+#page .to{display:flex;gap:8px;margin-top:36px}#page .to button{flex:1;background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+@media(max-width:400px){#book button{padding:4px 11px}}
+</style>
+<section id="book" role="dialog" aria-label="소설 읽기" hidden><div class="bar"><div id="eps"></div><button id="fsd" aria-label="글씨 작게">가−</button><button id="fsu" aria-label="글씨 크게">가+</button><button id="shut">닫기</button></div><div id="page" tabindex="0"></div></section>
+<section id="ask" role="dialog" aria-modal="true" aria-labelledby="askh" hidden><div><small>새로운 알림</small><h2 id="askh">모든 결말을 찾았습니다</h2><p>열세 번의 밤이 끝났어요. 마지막으로 남겨 둔 것이 하나 있어요.</p><button id="yes">마지막 이야기를 연다</button><button id="no">나중에 볼게</button></div></section>
+<section id="fin" aria-label="공구방 FOREVER" hidden><div id="load">사진을 불러오는 중</div><div id="pile"></div><canvas id="jig" aria-hidden="true"></canvas><div id="forever"><h2>공구방<br>FOREVER</h2><button id="bye">시작 화면으로</button></div></section>
+<script>
+{
+const P=['구본우','박유준','이주은','이주원','정설우','황수연','이준희','장은빛','이지후','이채윤','권효서'];
+const START={n:'intro',res:null,trust:4,fear:2,ctrl:0,food:5,lost:[],f:{},log:[]};
+const lose=(s,n)=>{if(!s.lost.includes(n))s.lost.push(n)};
+const add=(s,o)=>{for(const k in o)s[k]=Math.max(0,Math.min(10,s[k]+o[k]))};
+const here=(s,n)=>!s.lost.includes(n);
+const line=(s,n,t)=>here(s,n)?[[n,t]]:[];
+// 장면: [이름, 대사] 배열은 대사, 문자열은 지문. go(s)는 상태를 바꾸고 결과 문장을 돌려준다.
+const N={
+intro:{h:'폐관 10분 전',tm:'오후 9시 50분',sky:0,tx:s=>['시험 기간의 대학 도서관. 문헌정보학과 1학년 열한 명이 마지막까지 남아 있었다.','당신은 구본우다. 친구들 말을 끝까지 듣고 현실적인 쪽으로 이끄는 사람. 그리고 긴장이 심해지면 쓸데없는 말을 하는 사람.',['구본우','폐관 음악 바뀐 것 같지 않아? 오늘따라 비명이 섞였네.'],'아무도 웃지 않았다. 음악이 아니었다.'],
+ ch:[{l:'창밖을 본다',to:'door',go:s=>['가로등 아래로 사람들이 뛰고 있었다. 넘어진 사람을 돕던 사람이, 그 사람에게 물렸다.']}]},
+door:{h:'유리문 너머',tm:'오후 9시 58분',sky:0,tx:s=>['1층 유리문을 한 남자가 두드린다. 학교 점퍼를 입은 4학년 선배다. 그 뒤로 비틀거리는 그림자들이 다가온다.',['이지후','뒷문은 내가 잠갔어! 여긴 어떻게 할까, 말만 해.'],['박유준','열면 다 죽어. 잠가.'],['이주은','근데 저 선배, 말을 하잖아. 말하는 사람은 아직 괜찮은 거 아니야?'],['장은빛','소매 정도는 문틈으로도 볼 수… 아니야. 다들 급하니까.']],
+ ch:[{l:'문을 열고 선배를 들인다',to:'wall',go:s=>{s.f.guest=1;add(s,{trust:1,fear:1});return['선배가 굴러 들어오자마자 지후가 문을 잠갔다. 선배는 연신 고맙다고 했다. 왼쪽 소매를 꼭 쥔 채로.']}},
+ {l:'지후에게 문을 잠그라고 한다',to:'wall',go:s=>{s.f.guilt=1;add(s,{trust:-1,fear:1,ctrl:1});return[['이지후','오케이, 맡겨!'],'두드리는 소리는 4분 동안 이어지다 멈췄다. 지후는 웃는 얼굴로 돌아왔지만, 한동안 문 쪽을 보지 않았다.']}},
+ {l:'은빛이 하려던 말을 끝까지 듣는다',to:'wall',go:s=>{s.f.bite=1;s.f.eb=1;add(s,{trust:1,fear:2});return[['장은빛','…문틈으로 소매를 걷어 보라고 하자. 그럼 싸울 필요도 없어.'],'선배는 한참 머뭇거리다 소매를 걷었다. 둥글게 찍힌 잇자국. 그는 고개를 끄덕이고는 스스로 돌아서서, 그림자들을 반대쪽으로 끌고 갔다.','이제 당신은 물린 자국이 어떻게 생겼는지 안다.']}}]},
+wall:{h:'금이 간 유리',tm:'오후 10시 6분',sky:0,tx:s=>['유리문에 손바닥이 하나둘 늘어난다. 쩍, 하고 금이 간다. 모두가 굳은 사이 유준만 움직인다.',['박유준','서가로 막아. 왼쪽 경첩부터야. 거기가 먼저 부러져. 5분도 안 남았어.'],['이준희','…맞아. 왼쪽이 이미 휘었어.'],['이주은','아니면 아예 2층으로 옮기는 건? 거긴 문이 철문이잖아!']],
+ ch:[{l:'유준의 말을 그대로 따른다',to:'food',go:s=>{s.f.yj=1;add(s,{ctrl:1,fear:-1});return['왼쪽 경첩이 부러진 것은 서가를 댄 직후였다. 유준이 틀렸다면, 혹은 조금만 늦었다면 모두 끝이었다.',['박유준','봤지? 내 말 들으면 살아.'],'그 말은 사실이었다. 그래서 다들 기억했다.']}},
+ {l:'모두의 의견을 듣고 하나로 모은다',to:'food',go:s=>{add(s,{trust:1,fear:1,food:-1});return[['구본우','유준이 말대로 왼쪽부터 막고, 안 되면 주은이 말대로 2층. 됐지?'],'문은 막았지만 그사이 입구 쪽 매점 봉지를 챙기지 못했다. 대신 누구의 말도 버려지지 않았다.']}},
+ {l:'주은을 따라 2층부터 살핀다',to:'food',go:s=>{add(s,{food:1,fear:1,trust:1});return['계단을 오르는 발소리에 바깥의 고개들이 한꺼번에 들렸다. 대신 2층 휴게실에는 먹을 것이 있었다. 내려와 보니 유준이 혼자 서가로 문을 막아 놓은 뒤였다.',['이주은','거봐, 와 보면 뭐가 있다니까!']]}}]},
+food:{h:'탁자 위의 전부',tm:'오후 11시 10분',sky:0,tx:s=>['모은 것은 빵, 초코바, 물 몇 병. 채윤이 눈으로 훑고 바로 답을 낸다.',['이채윤','열한 명이면 하루. 아껴도 하루 반. 관리 안 하면 새벽에 없어져.'],['박유준','한 사람이 쥐고 있어야 해.'],['이주은','목록카드 있잖아! 누가 뭘 먹었는지 다 적어서 펼쳐 놓자.'],['이주원','나는… 똑같이 나누는 게 맞는 것 같아.'],'효서는 말없이 자기 앞의 빵을 주원 쪽으로 밀어 놓는다. 자리로 돌아갈 때 오른발을 잘 딛지 않는다.'],
+ ch:[{l:'지금 똑같이 나눈다',to:'quiet',go:s=>{add(s,{trust:1,food:-2});return['각자 몫을 받았다. 양은 적었지만 오랜만에 말소리가 났다. 절반은 그 자리에서 사라졌다.']}},
+ {l:'유준에게 맡기고 지후가 지킨다',to:'quiet',go:s=>{s.f.guilt=(s.f.guilt||0)+1;add(s,{ctrl:2});return['유준이 사물함을 잠그고 열쇠는 지후가 받았다.',['이지후','걱정 마, 내가 확실히 지킬게!'],'한 시간 뒤 물을 부탁한 친구를 돌려보내면서, 지후의 목소리는 조금 작아졌다.']}},
+ {l:'카드에 적어 모두에게 공개한다',to:'quiet',go:s=>{add(s,{trust:1,fear:1,food:-1});return['카드는 잘 작동했다. 초코바 하나가 적히지 않은 채 사라졌다는 것까지 알려 줄 만큼.']}},
+ {l:'판단이 정확한 준희에게 맡긴다',to:'quiet',go:s=>{s.f.load=1;add(s,{trust:1});return['준희는 1분 만에 모두가 받아들일 만한 몫을 정했다. 정확했고, 불평도 없었다.','준희가 계산한 종이를 접었다 폈다 하는 것을, 다들 보지 못했다.']}}]},
+quiet:{h:'잠깐 조용한 시간',tm:'오후 11시 50분',sky:0,tx:s=>['다들 흩어져 앉았다. 옆에 앉을 수 있는 시간은 한 번뿐이다.','수연은 서가 뒤에서 무릎을 안고 있다. 은빛은 하려던 말을 세 번째 삼킨다. 효서는 발목을 담요로 덮는다.'],
+ ch:[{l:'수연 옆에 앉는다',to:'cast',go:s=>{s.f.sy=1;add(s,{fear:-1});return[['황수연','나 아까 아무것도 못 했어. 다음에도 못 할 것 같아.'],['구본우','못 해도 돼. 나도 아까 다리 풀려서 앉은 거야. 쉬는 척한 거고.'],'수연이 아주 조금 웃었다.']}},
+ {l:'은빛에게 삼킨 말이 무엇인지 묻는다',to:'cast',go:s=>{s.f.eb=1;add(s,{trust:1});return[['장은빛','…내가 말하면 싸움이 되잖아. 그래서 안 하는 거야.'],['구본우','싸움은 내가 말릴게. 말은 해 줘.'],'은빛은 대답하지 않았지만, 고개를 끄덕였다.']}},
+ {l:'효서의 발목을 살핀다',to:'cast',go:s=>{s.f.hs=1;add(s,{trust:1});return['담요 아래 발목이 퉁퉁 부어 있었다. 뛰어 들어올 때 접질린 것이다.',['권효서','다들 힘든데 나까지 그러면… 말할 때를 놓쳤어.'],'당신은 목도리로 발목을 단단히 묶어 주었다.']}},
+ {l:'모두를 향해 쓸데없는 말을 던진다',to:'cast',go:s=>{add(s,{fear:-2});return[['구본우','근데 좀비도 도서관에선 조용히 해야 되는 거 아냐? 규정에 있을 텐데.'],'침묵. 그리고 누군가 코웃음을 쳤다. 그거면 됐다.']}}]},
+cast:{h:'안내 방송',tm:'오전 0시 30분',sky:1,tx:s=>['천장 스피커가 켜진다. “구조대가 오전 6시, 도서관 정문에 도착합니다. 자리를 지켜 주십시오.” 짧은 기침 소리. 방송은 10분마다 반복된다.',['이채윤','두 시간 넘게 조용하다가 왜 이제 와서 방송이 나와? 계산이 안 맞는데.'],'설우가 목록카드에 무언가를 적다가, 얼른 뒤집어 덮는다.',['이주은','사무실에 건물 도면 있을걸? 지금 찾아보면 안 돼?']],
+ ch:[{l:'설우에게 카드에 무엇을 적었는지 묻는다',to:'cut',go:s=>{if(s.trust>=6&&s.ctrl<=2){s.f.tape=1;add(s,{trust:1,fear:1});return['설우가 카드를 밀어 주었다. 빼곡한 글씨 끝에 밑줄이 있었다. ‘기침이 매번 같은 곳에서 난다. 녹음이다.’',['정설우','…말로 하려니까 안 나와서.'],'정문에는 아무도 오지 않을지도 모른다.']}return[['정설우','…아니야. 아무것도.'],s.ctrl>2?'설우의 눈이 유준 쪽을 스쳤다. 카드는 주머니 속으로 사라졌다.':'설우는 모두의 표정을 살피더니 카드를 주머니에 넣었다. 말해도 된다고 느낄 만한 밤이 아니었던 것이다.']}},
+ {l:'주은과 사무실에서 도면을 찾는다',to:'cut',go:s=>{s.f.map=1;add(s,{food:1,fear:1});return['주은이 서랍 세 개를 엎었다. 요란한 소리에 창밖이 술렁였지만, 도면은 나왔다. 지하 보존서고에서 학생회관으로 이어지는 옛 통로가 있다. 비스킷도 있었다.',['이주은','시끄러운 건 미안! 근데 이거 봐, 길이야 길!']]}},
+ {l:'구조가 온다며 모두를 안심시킨다',to:'cut',go:s=>{add(s,{fear:-2});return[['구본우','6시면 해 뜨네. 조식은 기대하지 말자.'],'몇 명이 웃었다. 설우는 웃지 않았다.']}}]},
+cut:{h:'주원의 팔',tm:'오전 2시',sky:1,tx:s=>['주원의 팔에서 피가 배어 나온 것을 누군가 보았다. 원이 생기듯 의자들이 물러난다.',['이주원','책수레에 긁힌 거야… 진짜야.'],s.fear>=5?'주원이 울자 몇 명이 수군거린다. 찔리는 게 있으니까 우는 거라고.':'주원은 겁이 나서 운다. 원래 잘 우는 친구라는 걸 다들 안다. 알면서도 다가가지는 않는다.',['박유준','투표하자. 빨리 끝내는 게 나아.'],['이주원','못 믿겠으면 나 가둬 놔도 돼. 그게 맞아.'],'울면서 하는 말치고는 이상할 만큼 침착하다. 은빛은 무언가 말하려다 한 발 물러선다.',...(s.f.bite?['당신은 잇자국을 본 적이 있다. 주원의 상처는 길고 곧다.']:[]),...(s.f.guest?['구석의 선배는 식은땀을 흘리며 투표에 찬성한다고 말했다.']:[])],
+ ch:[{l:'투표로 정한다',to:s=>s.f.guest?'turn':'dark',go:s=>{
+  if(s.f.sy){add(s,{trust:1});return['손이 하나둘 올라갔다. 수연은 생각했다. 가만히 있자. 제발 가만히 있자.','수연은 이미 주원의 앞에 서 있었다.',['황수연','그럼 나도 적어. 나도 내보내.'],'올라갔던 손이 내려갔다.']}
+  if(s.f.eb){add(s,{trust:1});return['기권하려던 은빛에게 당신이 물었다. 네 생각은 어떠냐고.',['장은빛','…상처가 직선이야. 이빨로는 저렇게 안 돼. 책수레 모서리에 피도 묻어 있고.'],'이번에는 물러서지 않았다. 아무도 반박하지 못했다.']}
+  s.f.witch=1;lose(s,'이주원');s.f.guilt=(s.f.guilt||0)+1;add(s,{ctrl:1,trust:-2,fear:1});return['찬성이 더 많았다. 은빛은 틀렸다는 걸 알면서 기권했다. 채윤은 이기는 쪽에 손을 들었다.','지후가 문까지 데려다주었다. 시키는 사람이 있었고, 누군가는 해야 했으니까.',['이주원','문 꼭 잠가. 소리 나면 오니까.']]}},
+ {l:'옆방에 두고 지후에게 지키게 한다',to:s=>s.f.guest?'turn':'dark',go:s=>{s.f.iso=1;s.f.guilt=(s.f.guilt||0)+1;add(s,{fear:-1,ctrl:1});return['스터디룸 유리 너머에서 주원이 손을 흔들었다. 문을 잠근 지후만 그 손을 정면으로 보았다.']}},
+ {l:'나부터 소매를 걷고, 전원이 확인한다',to:'dark',go:s=>{add(s,{trust:1});const x=[];if(!s.f.hs){s.f.hs=1;add(s,{fear:1});x.push('효서의 차례에 담요가 흘러내렸다. 부은 발목. 순간 모두가 숨을 멈췄지만, 접질린 것이었다. 왜 말하지 않았느냐는 물음에 효서는 미안하다고만 했다.')}if(s.f.guest){s.f.guest=0;add(s,{fear:2});return[...x,'선배만 소매를 걷지 않았다. 유준이 그의 팔을 잡아 올리자 검게 변한 잇자국이 드러났다. 열한 명이 함께 그를 뒷문 밖으로 밀어냈다.','주원의 상처는 정말로 긁힌 상처였다.']}add(s,{fear:-1});return[...x,'주원의 상처는 길고 곧은, 책수레 모서리 자국이었다. 유준은 사과 대신 자기 물을 건넸다.']}}]},
+turn:{h:'선배가 일어났다',tm:'오전 3시 20분',sky:1,tx:s=>['구석에서 자던 선배가 고개를 든다. 눈동자가 하얗다. 의심해야 할 사람은 따로 있었다.','선배의 앞에 유준이, 뒤쪽 서가 사이에 수연이 있다.',['이준희','얼굴이 아니라 소리에 반응해. 벨을 울리면 그쪽으로 가.'],['박유준','서가로 막는 게 빨라. 밀어!']],
+ ch:[{l:'유준과 함께 서가를 밀어 막는다',to:next,go:s=>{s.f.guest=0;if(s.trust>=6){add(s,{trust:1,fear:1});return['당신이 뛰어들자 나머지도 뛰어들었다. 서가가 넘어가며 길을 막았다. 모두 숨만 몰아쉬었다.']}lose(s,'박유준');add(s,{fear:2});return['당신과 유준이 서가에 달려들었지만, 다른 손은 오지 않았다. 다들 서로를 바라보기만 했다.',['박유준','본우야, 밀어. 나 말고 이거 밀어!'],'서가가 넘어갔다. 유준은 건너편에 남았다. 마지막까지 확신에 찬 목소리였다.']}},
+ {l:'준희의 판단대로 비상벨을 울린다',to:next,go:s=>{s.f.guest=0;s.f.alarm=1;add(s,{food:-2,fear:1});return['벨이 울리자 선배는 소리 쪽으로 걸어갔다. 모두 옆 열람실로 옮겼다. 식량 가방은 두고 왔다.','그것들은 사람보다 소리를 먼저 따라간다. 준희의 말은 이번에도 맞았다.']}},
+ {l:'모두에게 도망치라고 외친다',to:next,go:s=>{s.f.guest=0;s.f.sy=0;lose(s,'황수연');add(s,{trust:-1,fear:2});return['다들 각자의 방향으로 달렸다. 다시 모였을 때 수연이 없었다. 서가 사이에 수연이 있었다는 걸, 당신은 알고 있었다.']}}]},
+dark:{h:'정전',tm:'오전 3시 20분',sky:1,tx:s=>['불이 한꺼번에 꺼진다. 서가 저편에서 책이 한 권 떨어진다.','효서가 말없이 손전등을 꺼내 가장 떨고 있는 친구의 손에 쥐여 준다. 수연이다.','수연은 생각한다. 난 못 가. 절대 못 가.',['황수연','…배전반, 내가 어디 있는지 알아. 갔다 올게.']],
+ ch:[{l:'수연과 함께 배전반으로 간다',to:next,go:s=>{s.f.alarm=1;s.f.sy=1;add(s,{trust:1});return['배전반 옆에 비상벨 단자가 있었다. 잠깐 건드리자 3층에서 벨이 울렸고, 창밖의 그림자들이 일제히 그쪽으로 고개를 돌렸다.','떨어진 책은 그냥 떨어진 책이었다. 그것들은 소리를 따라간다. 중요한 사실이다.']}},
+ {l:'불이 들어올 때까지 숨죽여 기다린다',to:next,go:s=>{add(s,{fear:1});return['40분이 지나 불이 들어왔다. 아무 일도 없었다. 다만 그동안 다들 옆 사람의 숨소리를 의심했다.']}},
+ {l:'유준의 지시대로 번호를 매겨 점호한다',to:next,go:s=>{add(s,{ctrl:2,fear:-1});return[['박유준','한 명씩 번호. 대답 안 하면 물린 걸로 친다.'],'번호는 끝까지 이어졌다. 효율적이었다. 그날 밤 처음으로, 이름이 불리지 않았다.']}}]},
+hyo:{h:'절뚝이는 발',tm:'오전 4시',sky:1,tx:s=>['효서가 일어서다 비틀거린다. 담요가 떨어지고 부은 발목이 드러난다.',...(here(s,'박유준')?[['박유준','왜 숨겼어. 숨긴 게 문제야.']]:['누군가 묻는다. 왜 숨겼느냐고.']),['권효서','미안. 짐이 될까 봐…'],['이채윤','물렸을 확률이 조금이라도 있으면, 데리고 있는 쪽이 손해야. 한 명 줄면 식량도 늘고.'],'틀린 계산은 아니었다. 그게 문제였다.'],
+ ch:[{l:'무릎을 꿇고 발목을 직접 확인한다',to:'rule',go:s=>{s.f.hs=1;add(s,{trust:2});return['잇자국은 없었다. 그냥 접질린 발목이었다. 밤새 물을 나르고 담요를 덮어 주던 발이었다.',['이채윤','…계산에 넣을 게 하나 빠졌었네.']]}},
+ {l:'채윤의 계산을 따른다',to:'rule',go:s=>{s.f.witch=1;lose(s,'권효서');s.f.guilt=(s.f.guilt||0)+1;add(s,{food:1,ctrl:1,trust:-2});return['효서는 자기 몫의 빵을 탁자에 올려 두고 나갔다. 부축해 준 것은 지후였다. 문을 닫은 것도 지후였다.']}},
+ {l:'주은이 화제를 돌리게 둔다',to:'rule',go:s=>{s.f.hid=1;add(s,{fear:-1});return[['이주은','자자, 그보다! 여기서 나가면 뭐부터 먹을래? 난 떡볶이!'],'분위기는 금세 풀렸다. 효서의 발목이 왜 부었는지는 아무도 확인하지 않은 채로.']}}]},
+jue:{h:'가장 눈에 띄는 사람',tm:'오전 4시',sky:1,tx:s=>['주은이 또 새 아이디어를 꺼내자 유준이 말을 자른다.',['박유준','네가 움직일 때마다 소리가 나. 이제부터 주은이는 사무실에 있어. 지후야, 데려가.'],['이주은','뭐? 나 지금 갇히는 거야?'],['이지후','…어, 어. 알았어. 가자.'],'지후는 웃고 있지만 손이 문고리 위에서 멈춰 있다.'],
+ ch:[{l:'유준의 말대로 하게 둔다',to:'rule',go:s=>{s.f.lock=1;s.f.guilt=(s.f.guilt||0)+1;add(s,{ctrl:2,trust:-2});return['문이 잠겼다. 새 이야기를 꺼내는 사람이 없어지자, 도서관은 아주 조용해졌다.']}},
+ {l:'문 앞을 막아선다',to:'rule',go:s=>{add(s,{trust:2,ctrl:-1,fear:1});return[['구본우','얘 가두면 심심해서 우리가 먼저 죽어.'],'지후가 가장 먼저 손을 내렸다. 안심한 얼굴이었다. 유준은 당신을 오래 쳐다봤다.']}},
+ {l:'준희에게 중재를 맡긴다',to:'rule',go:s=>{s.f.load=(s.f.load||0)+1;add(s,{trust:1,fear:-1});return['준희는 양쪽이 물러설 수 있는 말을 정확히 찾아냈다. 주은은 남았고 유준은 체면을 지켰다.','준희는 구석에 가서 한참 벽을 보고 있었다.']}}]},
+calm:{h:'준희의 종이',tm:'오전 4시',sky:1,tx:s=>['준희가 혼자 종이에 화살표를 그리고 있다. 탈출로, 교대 순서, 만약의 만약까지.',['이준희','어, 다 정리해 뒀어. 너희는 신경 안 써도 돼.'],'글씨가 점점 작아지고 있다.'],
+ ch:[{l:'“너는 괜찮아?”라고 묻는다',to:'rule',go:s=>{s.f.load=-1;add(s,{trust:1});return['준희는 대답하려다 말고 펜을 내려놓았다.',['이준희','…사실 계속 틀릴까 봐 무서웠어.'],'둘은 종이를 반으로 나눠 들었다.']}},
+ {l:'계획을 전부 맡긴다',to:'rule',go:s=>{s.f.load=(s.f.load||0)+2;s.f.alarm=1;add(s,{fear:-1});return['준희의 계획은 완벽했다. 비상벨로 3층에 유인하면 계단이 빈다. 종이 맨 아래, 벨을 울릴 사람의 칸에는 이미 자기 이름이 적혀 있었다.','당신은 그 칸을 보지 못했다.']}},
+ {l:'은빛과 함께 계획을 검토한다',to:'rule',go:s=>{s.f.eb=1;add(s,{trust:1,fear:1});return[['장은빛','여기, 한 사람이 너무 많이 맡고 있어. …말해도 되는 거지?'],['이준희','응. 말해 줘서 고마워.']]}}]},
+rule:{h:'규칙',tm:'오전 4시 30분',sky:2,tx:s=>['창밖의 그림자들 가운데 하나만 비틀거리지 않는다. 가만히 서서 이쪽을 보고 있다. 다시 보니 없다.',...(s.f.iso?['스터디룸의 주원은 멀쩡했다. 상처에는 딱지가 앉았다. 문이 열리자 주원은 아무 말 없이 자리에 앉았다.']:[]),...(here(s,'박유준')?(s.ctrl>=4?['유준이 종이를 벽에 붙인다. 맨 위에는 이미 유준의 이름이 있다.',['박유준','결정은 내가 해. 처음부터 내 말이 맞았잖아. 따르지 않으면 식량은 없어.'],'문이 부서지던 밤에 모두를 살린 그 목소리다. 이제는 아무도 되묻지 못한다.']:[['박유준','규칙이 필요해. 결정은 한 명이 하고, 따르지 않으면 식량은 없어.'],'유준은 진심으로 모두를 살리려 하고 있다. 그래서 더 무섭다. 맨 위의 이름 칸은 아직 비어 있다.']):['유준의 빈 의자 앞에서 모두가 당신을 본다. 누군가 종이를 내민다. ‘따르지 않으면 식량은 없다.’ 맨 위의 이름 칸은 비어 있다.']),...((s.f.guilt||0)>=2?[['이지후','나 시키는 건 다 했거든. 근데… 왜 자꾸 문 닫던 것만 생각나지.']]:[]),['이채윤',s.ctrl>=4?'지금은 따르는 게 이득이야.':'굳이? 아직은 다 같이 정하는 게 덜 손해 같은데.']],
+ ch:[{l:'규칙에 서명한다',to:'last',go:s=>{if(here(s,'박유준'))s.f.yr=1;add(s,{ctrl:2,trust:-2,fear:-1});return['서명이 모두 모였다. 조용해졌다. 평화로워진 것이 아니라, 조용해졌다.']}},
+ {l:'종이를 떼어 내고 반대한다',to:'last',go:s=>{let x;
+  if(s.f.sy&&here(s,'황수연'))x=['침묵이 길었다. 수연은 생각했다. 눈 마주치지 말자.',['황수연','싫어.'],'가장 작은 목소리였는데 모두가 들었다.'];
+  else if(s.f.eb)x=[['장은빛','나 계속 물러났는데, 이번엔 안 할래. 이 규칙은 우리를 살리는 게 아니라 조용하게 만드는 거야.'],'은빛이 당신 옆에 섰다.'];
+  else if((s.f.guilt||0)>=2)x=['지후가 열쇠를 탁자 위에 내려놓았다. 손이 떨리고 있었다.',['이지후','나 이제 못 하겠어. 시켜서 했다고 해도, 내가 한 거잖아.']];
+  if(x){add(s,{trust:2,ctrl:-3});return[...x,here(s,'박유준')?'유준은 한참 뒤에야 종이에서 손을 뗐다.':'종이는 반으로 찢겼다.']}
+  if(here(s,'박유준'))s.f.yr=1;add(s,{trust:1,ctrl:1,fear:1});return['당신은 종이를 떼어 냈다. 따라 일어나는 사람은 없었다. 눈을 피하는 얼굴들 사이에서, 종이는 다시 붙었다.']}},
+ {l:'준희와 은빛에게 중재를 맡긴다',to:'last',go:s=>{s.f.load=(s.f.load||0)+1;add(s,{trust:1,fear:-1});return[['장은빛','식량은 누구에게도 끊지 않는다. 이것만 정하면 어때?'],['이준희','나머지는 내가 맡을게. 다들 좀 자.'],'종이는 접혔다. 준희만 자지 않았다.']}},
+ {l:'이름 칸에 내 이름을 쓴다',to:'last',go:s=>{s.f.king=1;add(s,{ctrl:4,trust:-2});return[['구본우','다 들어 봤는데, 들을 시간이 없어. 내가 정할게.'],'농담처럼 말했는데 아무도 웃지 않았다. 끝까지 듣던 사람이 듣기를 그만둔 순간이었다.']}}]},
+last:{h:'오전 6시가 오기 전에',tm:'오전 5시 50분',sky:3,tx:s=>['하늘이 붉어진다. 유리문에는 금이 갔다. 스피커에서 다시 같은 방송이 나온다. 기침 소리까지.',...(s.f.lock?['지후가 말없이 사무실 문을 열고 주은을 데려왔다.',['이지후','내가 잠갔으니까 내가 열게. 미안하다, 진짜.']]:[]),['이준희',s.f.alarm?'벨로 3층에 몰아 놓으면 계단이 비어. 옥상도 가능해.':'계단은 발소리가 울려. 유인할 방법 없이 올라가면 위험해.'],['이채윤',s.food>=3?'남는다면 하루는 버텨. 서로 안 싸운다는 조건으로.':'남는 건 계산이 안 나와. 먹을 게 없어.'],s.lost.length?`남은 사람은 ${P.length-s.lost.length}명이다. 빈 의자를 아무도 치우지 않았다.`:'열한 명 모두 여기 있다.',...line(s,'이주원','무서워 죽겠는데… 그래도 정해야 돼. 안 정하는 게 제일 나빠.'),'그때 누군가 유리문을 두드린다. 똑, 똑, 똑. 그것들과 달리 고르고 차분한 소리다. 모자를 눌러쓴 낯선 이가 서 있다. 물린 자국은 보이지 않는다.',['낯선 이','열어 줘. 나 너희 다 알아. 본우, 유준, 주은…']],
+ ch:[{l:'방송을 믿고 정문으로 나간다',no:s=>s.f.tape&&'설우 덕분에 방송이 녹음이라는 걸 안다',end:s=>'voice'},
+ {l:'지하 보존서고의 옛 통로로 간다',no:s=>!s.f.map&&'통로가 어디 있는지 모른다',end:s=>out(s,'tunnel')},
+ {l:'옥상으로 올라간다',end:s=>s.f.alarm?out(s,'roof'):'alone'},
+ {l:'도서관에 남는다',end:s=>s.ctrl>=4?(s.f.king||!here(s,'박유준')?'king':'tyrant'):s.trust>=7&&s.food>=3?'light':'closed'},
+ {l:'이름을 아는 낯선 이에게 문을 열어 준다',end:s=>'final'}]}
+};
+function next(s){return !s.f.hs?'hyo':s.ctrl>=3&&here(s,'박유준')?'jue':'calm'}
+const out=(s,good)=>{
+ if(s.f.yr&&s.ctrl>=5)return'tyrant';
+ if(s.f.witch)return'witch';
+ if((s.f.load||0)>=2){lose(s,'이준희');return'burden'}
+ if(s.f.hid)lose(s,'권효서');
+ return s.lost.length?'seat':s.trust>=8?good:'keeper'};
+const E={
+keeper:['본우 엔딩','모두 살아 있지만 서로를 다 믿지는 못한다',s=>['마지막 문은 안쪽에서 누군가 붙잡고 있어야 했다. 모두가 바닥을 보았다. 채윤조차 답을 말하지 않았다.',['구본우','내가 할게. 어차피 반납할 책도 있고.'],'열 명이 빠져나갔다. 문이 닫히기 직전, 뒤돌아본 것은 유준이었다. 당신은 손을 흔들었다. 그리고 문을 잠갔다.']],
+tyrant:['유준 엔딩','유준의 확신이 끝내 독단이 된다',s=>['나가자는 말에 유준이 문 앞을 막았다. 자기가 옳다고, 이번에도 살려 주겠다고 했다. 진심이었다.','이레째 진짜 구조대가 문을 두드렸다. 유준은 열지 않았다.','지후는 열쇠를 쥔 채 서 있었다. 시키는 사람이 있었으므로. 설우의 주머니에는 아무도 읽지 않은 카드가 스물세 장 있었다.']],
+light:['주은 엔딩','서로를 믿고 식량을 아낀 채로 남는다',s=>[['이주은','있잖아, 우리가 못 나가면 사람들이 오게 하면 되지 않아?'],'주은의 생각대로 창마다 불을 켰다. 서가로 문을 막고, 유리에는 큰 글씨를 붙였다. ‘도서관 열려 있음.’','이튿날 밤 두 명이, 그다음 날 다섯 명이 불빛을 보고 찾아왔다. 들어온 사람은 모두 소매를 걷고, 목록카드에 자기 이름을 적었다.','도서관은 다시 문을 열었다. 주은은 벌써 다음 아이디어를 말하고 있었다.']],
+witch:['주원 엔딩','무고한 사람을 내보낸 뒤에 탈출한다',s=>[`나가는 길목에서 ${s.lost.filter(n=>n=='이주원'||n=='권효서').join(', ')}의 흔적을 찾았다. 변하지 않은 사람의 흔적이었다. 막대로 받쳐 놓은 문과, 우리 쪽을 향해 놓인 손전등.`,'우리가 자는 동안, 우리를 지키고 있었던 것이다.',s.lost.includes('이주원')?'주원의 글씨로 쪽지가 한 장 남아 있었다. 눈물 자국 옆에, 반듯하게. ‘안 물렸어. 그래도 너희가 무서웠던 건 이해해.’':'주원이 울면서, 그러나 또렷하게 말했다. 그 자리에 내가 있을 수도 있었다고. 우리가 틀렸다고.','지후는 그날 닫은 문 이야기를 지금도 꿈에서 한다. 손을 들었던 다른 사람들은, 아무 말도 하지 않는다.']],
+voice:['설우 엔딩','방송을 그대로 믿는다',s=>['정각 6시, 문을 열었다. 구조대는 없었다. 스피커 아래에는 밤새 소리를 따라 모인 것들이 서 있었다.','설우의 주머니에서 카드 한 장이 떨어졌다. ‘기침이 매번 같은 곳에서 난다. 녹음이다.’','스피커가 다시 기침했다.']],
+roof:['수연 엔딩','소리의 비밀을 아는 열한 명이 위로 올라간다',s=>['비상벨이 울리자 그것들이 3층으로 몰려갔다. 하지만 텅 빈 계단 앞에서 아무도 첫발을 떼지 못했다.','수연은 생각했다. 난 맨 뒤에 갈래. 제발 맨 뒤에.','수연은 이미 세 계단 위에 있었다.',['황수연','…빨리 와. 나 무섭단 말이야.'],'옥상에서는 설우의 말대로 목록카드를 붙여 글자를 만들었다. ‘여기 열한 명.’ 헬기가 지나치려 하자 수연이 가장 높은 곳에 올라가 두 팔을 흔들었다.','헬기가 방향을 틀었다.']],
+burden:['준희 엔딩','한 사람에게 너무 많은 짐을 맡긴 채 탈출한다',s=>['모든 것이 준희의 계획대로 되었다. 그것들은 소리 나는 쪽으로 몰려갔고, 길은 비었다.','밖에서 숫자를 세고 나서야 당신은 종이의 맨 아래 칸을 보았다. 소리를 낼 사람, 이준희.','준희의 판단은 이번에도 정확했다. 아무도 묻지 않았을 뿐이다. 너는 괜찮으냐고.']],
+alone:['은빛 엔딩','준비 없이 위로 뛴다',s=>['은빛은 알고 있었다. 이대로 올라가면 안 된다는 걸. 입을 열었다가, 다들 이미 뛰기 시작한 것을 보고 한 발 물러섰다.','계단에는 그것들이 가득했다. 발소리가 발소리를 불렀다. 좁은 층계참에서 은빛은 마지막으로 한 발 물러나 당신에게 길을 내주었다.',['장은빛','…그때 말할걸.'],'옥상 문을 연 것은 당신뿐이었다. 하늘은 놀랄 만큼 맑았다.']],
+king:['지후 엔딩','당신이 통제하는 도서관에 남는다',s=>['당신이 정하고, 지후가 움직였다. 사흘째에는 말하는 순서가, 닷새째에는 웃어도 되는 시간이 정해졌다.',['이지후','응, 알았어. 시키는 대로 할게.'],'시원시원하던 목소리에서 하루에 하나씩 무언가가 빠져나갔다.','이레째 진짜 구조대가 문을 두드렸을 때, 당신은 열지 말라고 했다. 지후는 문고리를 잡은 채 오래 서 있었다. 그리고 이번에도, 시키는 대로 했다.']],
+closed:['채윤 엔딩','아무 준비 없이 남는다',s=>['채윤은 매일 아침 숫자를 불렀다. 남은 물, 남은 빵, 남은 시간. 계산은 한 번도 틀리지 않았다.',['이채윤','하나 빼먹었어. 우리가 서로를 얼마나 믿는지. 그건 셀 수가 없더라.'],'사흘 뒤 불이 꺼지고 폐관 음악이 흘렀다. 채윤은 자기 몫으로 숨겨 두었던 초코바를 꺼내 탁자 한가운데에 놓았다.','처음으로 손해 보는 선택이었다. 조금 늦은.']],
+seat:['효서 엔딩','누군가를 잃은 채 탈출한다',s=>[...(s.f.hid?['효서는 발목 이야기를 끝내 하지 않았다. 먼저 가라고, 금방 따라가겠다고만 했다. 그 말을 믿은 것을 모두가 오래 후회했다.']:[`효서는 절뚝이면서도 가방을 하나 더 메고 있었다. ${s.lost.join(', ')}의 것이었다. 왜 말하지 않았느냐고 묻자 고개만 저었다.`]),'밖으로 나왔을 때 해는 이미 떠 있었다. 구조대원이 몇 명이냐고 물었다.','당신은 열한 명이라고 대답했다가, 다시 세었다.',s.f.hid?'효서의 가방에는 우리에게 나눠 주려고 남겨 둔 빵이 그대로 들어 있었다.':'효서가 그제야 처음으로 말했다. 사실은 계속 아팠다고.']],
+final:['최후 엔딩','이름을 아는 낯선 이에게 문을 열어 준다',s=>['문이 열리자 낯선 이가 모자를 벗었다. 어디서 본 얼굴이었다. 강의실 어딘가에서, 분명히.',['김승혁','문헌정보학과 1학년, 김승혁. 같은 과잖아.'],'출석을 부를 때마다 듣던 이름이었다. 밤새 서로의 수를 몇 번이나 세면서도, 그 이름이 없다는 말은 아무도 하지 않았다.',['김승혁','괜찮아. 이제 다 같이 있으면 되니까.'],'승혁은 문을 닫지 않았다. 그의 뒤로, 밤새 그를 따라온 발소리들이 멈춰 서 있었다.',...(here(s,'박유준')?[['박유준','문 닫아. 지금 당장—']]:[]),'스피커가 기침했다. 오전 6시. 도서관에는 더 이상 셀 사람이 없었다.']],
+tunnel:['공구방 엔딩','믿음이 쌓인 열한 명이 지하로 내려간다',s=>['통로 끝의 문은 안쪽에서 누가 잡고 있어야 했다. 모두가 빠져나간 뒤 채윤이 되돌아와 문을 잡았다.',['이채윤','손해 맞아. 알아. 빨리 뛰어.'],'그 문을 지후와 유준이 밖에서 함께 붙들었다. 채윤까지 열한 명. 학생회관 뒤편에 해가 뜨고 있었다. 주원이 울었고, 이번에는 다 같이 울었다.',['구본우','근데 우리 연체료는 누가 내?'],'마침내, 모두가 웃었다.']]
+};
+const L={trust:'신뢰',fear:'공포',ctrl:'통제',food:'식량'};
+const clone=x=>JSON.parse(JSON.stringify(x));
+const $=i=>document.getElementById(i);
+let S=clone(START),H=[],seen=[];
+const KEY='closing-time-v2';
+const ok=d=>d&&d.S&&(N[d.S.n]||E[d.S.n.slice(4)])&&Array.isArray(d.H)&&Array.isArray(d.seen);
+const load=d=>{if(ok(d))({S,H,seen}=clone(d))};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,H,seen}))}catch{}};
+
+function step(s,i){ // 순수 함수: 상태와 선택 번호로 다음 상태를 만든다
+ const c=N[s.n].ch[i],t=clone(s),tx=c.go?c.go(t):null;
+ t.log.push(c.l);
+ if(c.end)t.n='end:'+c.end(t),t.res=null;
+ else{const to=c.to;t.n=typeof to=='function'?to(t):to;
+  t.res={h:N[s.n].h,tm:N[s.n].tm,sky:N[s.n].sky,tx,fx:Object.keys(L).filter(k=>t[k]!==s[k]).map(k=>`${L[k]} ${t[k]>s[k]?'+':'−'}${Math.abs(t[k]-s[k])}`)}}
+ return t}
+globalThis.__game={N,E,START,step};
+
+const LOOK=[['#2f3b4c','#1b1212','M-19 -8Q-20 -30 0 -30Q20 -30 19 -8Q8 -20 -19 -8'],['#2c3a5c','#1c161b','M-21 2Q-25 -32 0 -33Q25 -32 21 2L16 -6L12 -12L7 -6L2 -13L-4 -6L-9 -13L-15 -5Z'],['#e0a63a','#5a2d1c','M-20 14Q-26 -31 0 -31Q26 -31 20 14L14 14L14 -12Q0 -22 -14 -12L-14 14Z'],['#6f8fa8','#2a1a17','M-25 52Q-20 24 -22 -4Q-22 -33 0 -33Q22 -33 22 -4Q20 24 25 52Q15 56 12 50Q17 24 16 -8Q8 -13 0 -12Q-8 -13 -16 -8Q-17 24 -12 50Q-15 56 -25 52Z'],['#5b5670','#191319','M-20 0Q-22 -32 0 -32Q22 -32 20 0L15 -8L-15 -5Z'],['#e9e0d0','#231a1f','M-24 38Q-20 18 -22 -4Q-23 -33 0 -33Q23 -33 22 -4Q20 18 24 38Q15 41 13 34L16 -4L10 -11L5 -5L0 -12L-6 -5L-11 -11L-16 -4L-13 34Q-15 41 -24 38Z'],['#4f7a6b','#3a241a','M-20 -2Q-25 -20 -14 -27Q-8 -36 2 -31Q14 -36 18 -24Q25 -16 20 -2L15 -12Q8 -9 3 -15Q-5 -8 -15 -12Z'],['#3d3843','#1f181d','M-24 58Q-21 20 -22 -4Q-22 -33 0 -33Q22 -33 22 -4Q21 20 24 58Q15 60 13 52L16 2Q14 -16 0 -25Q-14 -16 -16 2L-13 52Q-15 60 -24 58Z'],['#47587a','#1c161b','M-21 4Q-25 -33 0 -33Q25 -33 21 4L17 -6Q9 -4 4 -8Q-4 -3 -10 -8L-17 -4Z'],['#cfc3b0','#241a1d','M-25 50Q-19 36 -23 18Q-25 -34 1 -33Q25 -34 23 18Q19 36 25 50Q16 55 12 45Q17 30 16 0Q13 -18 3 -25Q-11 -18 -16 0Q-17 30 -12 45Q-16 55 -25 50Z'],['#7d4f8f','#20151a','M-23 16Q-26 -32 0 -32Q26 -32 23 16L15 16V-9H-15V16Z']];
+const SK=[['#24101f','#5a1f33'],['#12080f','#33121f'],['#3a1526','#93383f'],['#b5414a','#ffb38a']];
+function draw(sky,gone,fear,place){
+ const [a,b]=SK[sky],roof=place=='roof',out=roof||place=='tunnel';let g='';
+ const zom=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#13060a"><circle cx="0" cy="-46" r="14"/><path d="M-22 40L-20 -22Q0 -36 20 -24L24 40Z"/><path d="M-16 -18L-34 -50L-28 -53L-6 -24ZM14 -20L30 -46L36 -42L22 -10Z"/></g>`;
+ g+=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="840" height="460" fill="${out?'url(#sk)':'#4a1820'}"/>`;
+ if(out){g+=`<circle cx="610" cy="225" r="62" fill="#ffe3c4"/><path d="M0 250h70v-60h80v40h60v-90h70v110h90v-50h110v60h70v-100h60v80h90v-50h80v60h60V400H0Z" fill="#7d2b3a"/><path d="M0 300h840v160H0Z" fill="#3a1219"/><path d="M0 300h840v10H0Z" fill="#d9777a"/>`}
+ else{
+  for(let i=0;i<3;i++){const x=205+i*150;g+=`<path d="M${x} 262V95Q${x} 35 ${x+65} 35Q${x+130} 35 ${x+130} 95V262Z" fill="url(#sk)"/>`;
+   if(!i&&sky<3)g+=`<circle cx="${x+88}" cy="88" r="15" fill="#f3dfe1"/>`}
+  const c=Math.min(12,2+fear);for(let i=0;i<c;i++){const w=i%3;g+=zom(205+w*150+26+(Math.floor(i/3)*27)%84,236-(i%2)*8,.82)}
+  const man=(y,k)=>`<g transform="translate(420 ${y}) scale(${k})"><path d="M-34 120L-30 34Q-26 16 0 16Q26 16 30 34L34 120Z" fill="#0d0709"/><ellipse rx="17" ry="21" fill="#d8b3a2"/><path d="M-21 2Q-24 -30 0 -30Q24 -30 21 2L27 5Q0 -5 -27 5Z" fill="#0d0709"/><path d="M-7 7v4M7 7v4" stroke="#1f1114" stroke-width="3" stroke-linecap="round"/><path d="M-5 16h10" stroke="#7a2f2a" stroke-width="2"/></g>`;
+  if(place=='out')g+=man(150,.95);
+  for(let i=0;i<3;i++){const x=205+i*150;g+=`<path d="M${x} 262V95Q${x} 35 ${x+65} 35Q${x+130} 35 ${x+130} 95V262ZM${x+65} 35V262M${x} 150H${x+130}" fill="none" stroke="#230a0f" stroke-width="7"/>`}
+  if(sky>1||fear>5)g+=`<path d="M420 262l12-48-18-22 26-34M432 214l28 6M414 192l-34-8" fill="none" stroke="#f3dfe1" stroke-width="2.5"/>`;
+  const col=['#a3182b','#d8a4a8','#6d2430','#e9d4c4','#7f5a62','#c26a4a'];
+  for(const x0 of[0,668]){g+=`<path d="M${x0} 0h172v300h-172Z" fill="#230a0f"/>`;for(let r=0;r<4;r++){let x=x0+10,k=r*5+(x0?3:0);while(x<x0+150){const w=9+(k*7)%9,h=40+(k*11)%17;g+=`<path d="M${x} ${68+r*70-h}h${w}v${h}h-${w}Z" fill="${col[k%6]}"/>`;x+=w+((k*3)%7==0?14:2);k++}g+=`<path d="M${x0+4} ${68+r*70}h164v6h-164Z" fill="#6d2f38"/>`}}
+  g+=`<rect x="376" y="6" width="88" height="24" rx="3" fill="#19c37d"/><text x="420" y="24" text-anchor="middle" font-size="17" font-weight="700" fill="#06271a">비상구</text><path d="M0 290h840v170H0Z" fill="#34101a"/>`;if(place=='in')g+=man(150,1.5)}
+ [...P.slice(6),...P.slice(0,6)].forEach(n=>{const i=P.indexOf(n),x=i<6?70+i*140:140+(i-6)*140,y=i<6?352:274,[c,h,d]=LOOK[i];
+  if(gone.includes(n)){g+=`<g transform="translate(${x} ${y+38})" fill="none" stroke="#93505a" stroke-width="6"><path d="M-22 60V-34H22V60M-22 14H22M-22 -12H22"/></g>`;return}
+  g+=`<g transform="translate(${x} ${y})"><ellipse cy="106" rx="46" ry="8" fill="#16060a"/><path d="M-40 108L-34 42Q-28 26 0 26Q28 26 34 42L40 108Z" fill="${c}"/><path d="M10 27Q30 30 34 42L40 108H16Z" fill="#000" opacity=".22"/>${i==5||i==9?'<path d="M-13 27L-9 108H9L13 27Z" fill="#241a1f"/><path d="M-15 27L-11 108M15 27L11 108" stroke="#fff" stroke-width="3"/>':""}<path d="M-8 18h16v12q-8 8-16 0Z" fill="#d39a80"/><ellipse rx="19" ry="22" fill="#f0c3a8"/><path d="${d}" fill="${h}"/><path d="${fear<=4&&i==5?'M-13 5q4-6 8 0M5 5q4-6 8 0':fear<=4&&i==1?'M-9 1v5M4 5q4-5 8 0':'M-9 1v5M8 1v5'}" fill="none" stroke="#1f1114" stroke-width="${fear<=4&&i==5?2.4:3.2}" stroke-linecap="round"/><path d="${fear>4&&!out?'M-4 14q4-4 8 0':'M-4 12q4 3 8 0'}" fill="none" stroke="#7a2f2a" stroke-width="2.2" stroke-linecap="round"/>${i==3?'<path d="M-9 9q-4 7 0 8q4-1 0-8" fill="#7cc4e8"/>':''}${i==0?'<path d="M-10 30L0 48L10 30" fill="none" stroke="#fff" stroke-width="4"/>':''}${i==8||i==9?`<g fill="none" stroke="${i==9?'#b98a3c':'#6d6a75'}" stroke-width="1.7"><circle cx="-9" cy="4" r="7.5"/><circle cx="8.5" cy="4" r="7.5"/><path d="M-1.5 3h2.5"/></g>`:''}${i==4?'<path d="M-15 3h11M4 3h11M-4 3h8" stroke="#1f1114" stroke-width="1.6"/><circle cx="-9" cy="4" r="7" fill="none" stroke="#1f1114" stroke-width="1.8"/><circle cx="8" cy="4" r="7" fill="none" stroke="#1f1114" stroke-width="1.8"/>':''}</g>`});
+ if(!out)g+=`<path d="M0 432h840v28H0Z" fill="#7a3a34"/><path d="M0 432h840v5H0Z" fill="#c26a4a"/>`;
+ $('art').innerHTML=g}
+// 붉은색으로 강조할 말: 단서와 결정적인 문장
+const KEYS=["그 사람에게 물렸다", "왼쪽 소매를 꼭 쥔 채로", "둥글게 찍힌 잇자국", "말하는 사람은 아직 괜찮은 거", "왼쪽 경첩부터야", "내 말 들으면 살아", "오른발을 잘 딛지 않는다", "적히지 않은 채 사라졌다", "열한 명이면 하루", "효서는 발목을 담요로 덮는다", "발목이 퉁퉁 부어 있었다", "오전 6시, 도서관 정문에 도착합니다", "짧은 기침 소리", "얼른 뒤집어 덮는다", "녹음이다", "지하 보존서고에서 학생회관으로 이어지는 옛 통로", "길고 곧다", "투표하자", "상처가 직선이야", "길고 곧은", "나 가둬 놔도 돼", "식은땀을 흘리며", "눈동자가 하얗다", "소리에 반응해", "소리를 먼저 따라간다", "소리를 따라간다", "이름이 불리지 않았다", "숨긴 게 문제야", "잇자국은 없었다", "사무실에 있어", "자기 이름이 적혀 있었다", "한 사람이 너무 많이 맡고 있어", "따르지 않으면 식량은 없", "하나만 비틀거리지 않는다", "싫어.", "물린 자국은 보이지 않는다", "계단이 비어", "유인할 방법 없이 올라가면 위험해", "먹을 게 없어", "나 너희 다 알아", "문헌정보학과 1학년, 김승혁", "더 이상 셀 사람이 없었다", "너는 괜찮으냐고", "내가 할게", "안 물렸어", "진짜 구조대가 문을 두드렸", "처음으로 손해 보는 선택이었다", "그때 말할걸", "사실은 계속 아팠다고", "마침내, 모두가 웃었다", "헬기가 방향을 틀었다", "도서관은 다시 문을 열었다"];
+const KR=new RegExp(KEYS.map(k=>k.replace(/[.?]/g,'\\$&')).join('|'),'g'),red=t=>t.replace(KR,'<em>$&</em>');
+const para=x=>Array.isArray(x)?`<p class="say"><b>${x[0]}</b>${red(x[1])}</p>`:`<p>${red(x)}</p>`;
+function goneAt(s,id){return id=='alone'?P.slice(1):id=='keeper'?['구본우']:id=='voice'||id=='closed'||id=='final'?P:s.lost}
+// 한 화면에 들어가는 만큼만 글을 보여 주고, 남은 글은 다음 쪽으로 넘긴다
+let V=null,PG=[0];
+function layout(){lay();maybeAsk()}
+function lay(){
+ const T=()=>$('tx'),fits=()=>T().scrollHeight<=T().clientHeight+1,i=PG[PG.length-1],n=V.ps.length;
+ const put=(ps,btn,cls,head)=>{$('card').innerHTML=`${!cls&&PG.length>1?'<button class="back" data-a="prev">이전 글</button>':''}<div id="tx">${head?V.head:''}${ps.join('')}</div><div id="ch" class="${cls}">${btn}</div>`};
+ put(V.ps.slice(i),V.btn,'',1);if(fits())return;
+ if(i>=n-1){put(V.ps.slice(i),V.btn,'',0);if(fits()||i==n)return}
+ const nav=(PG.length>1?'<button data-a="prev">이전 글</button>':'')+'<button data-a="more">다음</button>',c='pg'+(PG.length>1?'':' one');
+ let k=n;for(;k>i+1;k--){put(V.ps.slice(i,k),nav,c,1);if(fits())break}
+ if(k<=i+1){k=i+1;put(V.ps.slice(i,k),nav,c,1);if(!fits())put(V.ps.slice(i,k),nav,c,0)}
+ V.next=k}
+function render(move){
+ const id=S.n.startsWith('end:')&&S.n.slice(4),v=S.res||(id?null:N[S.n]);let gone=S.lost;PG=[0];
+ if(id){const e=E[id];gone=goneAt(S,id);if(!seen.includes(id))seen.push(id);
+  V={head:`<p class="tm">결말</p><h2>${e[0]}</h2>`,ps:[...e[2](S).map(para),`<p class="fx">생존 ${P.length-gone.length}명</p>`],end:1,btn:`<button data-a="new">처음부터 다시</button>`}}
+ else if(S.res)V={head:`<p class="tm">${v.tm}</p>`,ps:[...v.tx.map(para),...(v.fx.length?[`<p class="fx">${v.fx.join(' · ')}</p>`]:[])],btn:'<button data-a="next">계속</button>'};
+ else V={head:`<p class="tm">${v.tm}</p><h2>${v.h}</h2>`,ps:v.tx(S).map(para),btn:v.ch.map((c,i)=>{const no=c.no&&c.no(S);return`<button data-i="${i}" ${no?'disabled':''}>${c.l}${no?`<small>${no}</small>`:''}</button>`}).join('')};
+ draw(id?3:v.sky,gone,S.fear,id=='roof'||id=='alone'?'roof':id=='tunnel'||id=='seat'||id=='witch'||id=='burden'?'tunnel':id=='final'?'in':!id&&!S.res&&S.n=='last'?'out':'');
+ $('names').innerHTML=[P.slice(6),P.slice(0,6)].map(r=>`<div>${r.map(n=>`<span class="${gone.includes(n)?'x':''}">${n}</span>`).join('')}</div>`).join('');
+ $('stats').innerHTML=Object.keys(L).map(k=>`<div class="${k=='fear'?'f':''}">${L[k]} ${S[k]}<i><b style="width:${S[k]*10}%"></b></i></div>`).join('');
+ $('undo').disabled=!H.length;
+ $('endb').textContent=`결말 ${seen.length}/${Object.keys(E).length}`;
+ $('ends').innerHTML=`<div class="top"><h2>찾은 결말 ${seen.length} / ${Object.keys(E).length}</h2><button data-a="close">닫기</button></div>${id?`<h3>이번 밤의 선택</h3><ol>${S.log.slice(1).map(x=>`<li>${x}</li>`).join('')}</ol>`:''}<ul>${Object.keys(E).map(k=>seen.includes(k)?`<li class="on"><b>${E[k][0]}</b>${E[k][1]}</li>`:`<li><b>아직 모름</b>${E[k][1]}</li>`).join('')}</ul>`;
+ layout();save();if(move)$('card').focus({preventScroll:true})}
+const undo=()=>{if(H.length){S=H.pop();render(1)}};
+$('undo').onclick=undo;
+$('card').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+ if(a=='more'){PG.push(V.next);layout();return $('card').focus({preventScroll:true})}
+ if(a=='prev'){PG.pop();return layout()}
+ if(a=='new'){S=clone(START);H=[]}else if(a=='next')S.res=null;
+ else{H.push(clone(S));S=step(S,+b.dataset.i)}
+ render(1)};
+const closeEnds=()=>{$('ends').hidden=true;$('endb').focus()};
+$('endb').onclick=()=>{$('ends').hidden=false;$('ends').scrollTop=0;$('ends').querySelector('button').focus()};
+$('ends').onclick=e=>{if(e.target.closest('[data-a=close]'))closeEnds()};
+addEventListener('keydown',e=>{if(e.key!='Escape')return;if(fin)endFin();else if(!$('ask').hidden)$('ask').hidden=true;else if(!$('book').hidden)closeBook();else if(!$('ends').hidden)closeEnds()});
+addEventListener('resize',()=>{if(V&&!fin){PG=[0];layout()}});document.fonts?.ready.then(()=>{if(V&&PG.length==1)layout()});
+try{const o=JSON.parse(localStorage.getItem('closing-time-v1'));if(Array.isArray(o?.seen))seen=o.seen.filter(k=>E[k]);load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const hot=globalThis.claude?.hot;hot?.snapshot?.(()=>({S,H,seen,v:2}));
+const boot=d=>{if(d?.v==2)load(d);render();showTitle();if(location.hash=='#forever')preview()};
+// 모든 결말을 찾은 뒤의 마지막 연출
+const ALL=()=>Object.keys(E).every(k=>seen.includes(k));
+let peek=false,fin=false,asked=false,askT=0,raf=0,finDone=false,run=0;
+try{finDone=localStorage.getItem('closing-time-fin')==='1'}catch{}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms));
+const photos=[1,2,3,4,5,6,7].map(()=>null);
+const preload=()=>photos.forEach((p,i)=>{if(!p||p.bad){const m=new Image;m.alt='';m.src=`p${i+1}.jpg`;m.ok=m.decode().then(()=>true,()=>{m.bad=true;return false});photos[i]=m}});
+const ask=()=>{if(fin||!$('ask').hidden)return;asked=true;preload();$('ends').hidden=true;$('ask').hidden=false;$('yes').focus()};
+const maybeAsk=()=>{clearTimeout(askT);if(V&&V.end&&$('book').hidden&&ALL()&&!finDone&&!asked&&document.querySelector('#ch [data-a=new]'))askT=setTimeout(()=>{if(!atTitle)ask()},2500)};
+// 퍼즐 조각 모양: 네 변마다 볼록(1), 오목(-1), 평평(0)
+const edge=(c,x0,y0,x1,y1,k)=>{if(!k)return c.lineTo(x1,y1);const dx=x1-x0,dy=y1-y0,P=(u,v)=>[x0+dx*u+dy*v*k,y0+dy*u-dx*v*k];
+ c.lineTo(...P(.36,0));c.bezierCurveTo(...P(.44,.02),...P(.40,.10),...P(.37,.14));c.bezierCurveTo(...P(.30,.28),...P(.70,.28),...P(.63,.14));c.bezierCurveTo(...P(.60,.10),...P(.56,.02),...P(.64,0));c.lineTo(x1,y1)};
+function puzzle(id){
+ const cv=$('jig'),W=innerWidth,Hh=innerHeight,d=Math.min(devicePixelRatio||1,2),m=photos[6],x=cv.getContext('2d');
+ cv.width=W*d;cv.height=Hh*d;x.setTransform(d,0,0,d,0,0);
+ const s=Math.min(W*.94/m.naturalWidth,Hh*.86/m.naturalHeight),w=m.naturalWidth*s,h=m.naturalHeight*s,C=6,R=4,a=w/C,b=h/R,ox=(W-w)/2,oy=(Hh-h)/2,pad=Math.max(a,b)*.32,ps=[];
+ const V1=[...Array(R)].map((_,r)=>[...Array(C+1)].map((_,c)=>c%C?((r*3+c*5)%2?1:-1):0)),H1=[...Array(R+1)].map((_,r)=>[...Array(C)].map((_,c)=>r%R?((r+c*3)%2?1:-1):0));
+ for(let r=0;r<R;r++)for(let c=0;c<C;c++){const o=document.createElement('canvas');o.width=(a+pad*2)*d;o.height=(b+pad*2)*d;const g=o.getContext('2d');g.setTransform(d,0,0,d,pad*d,pad*d);
+  g.beginPath();g.moveTo(0,0);edge(g,0,0,a,0,H1[r][c]);edge(g,a,0,a,b,V1[r][c+1]);edge(g,a,b,0,b,-H1[r+1][c]);edge(g,0,b,0,0,-V1[r][c]);g.closePath();g.save();g.clip();g.drawImage(m,-c*a,-r*b,w,h);g.restore();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.2;g.stroke();
+  const cx=ox+(c+.5)*a,cy=oy+(r+.5)*b,n=((r*7+c*13)%10)/10;ps.push({o,cx,cy,vx:(cx-W/2)*(.5+n*.5)+(n-.5)*a,vy:(cy-Hh/2)/(h/2)*(Hh*.34+n*40)+(r<2?-20:20),rot:(n-.45)*1.5,del:n*.35})}
+ const t0=performance.now(),ez=u=>1-(1-u)**3,draw=now=>{if(id!=run)return;const t=still?9:(now-t0)/1000;x.clearRect(0,0,W,Hh);
+  for(const p of ps){const g=ez(Math.min(1,t/.7))*.07,u=ez(Math.max(0,Math.min(1,(t-.9-p.del)/2.6))),f=still?0:Math.sin(t*.8+p.cx)*4*u;
+   x.save();x.globalAlpha=1-u*.45;x.translate(p.cx+(p.cx-W/2)*g+p.vx*u,p.cy+(p.cy-Hh/2)*g+p.vy*u+f);x.rotate(p.rot*u);x.drawImage(p.o,-a/2-pad,-b/2-pad,a+pad*2,b+pad*2);x.restore()}
+  if(!still)raf=requestAnimationFrame(draw)};
+ draw(performance.now());}
+async function finale(){
+ const id=++run;fin=true;$('ask').hidden=true;$('title').hidden=true;$('fin').hidden=false;$('fin').className='';$('load').hidden=false;$('pile').innerHTML='';document.querySelector('main').inert=true;
+ $('jig').getContext('2d').clearRect(0,0,$('jig').width,$('jig').height);sound();preload();
+ const ok=await Promise.all(photos.map(p=>p.ok));if(id!=run)return;$('load').hidden=true;
+ const list=photos.filter((p,i)=>ok[i]);list.forEach((p,i)=>{p.className='';p.style.zIndex=9-i;p.style.setProperty('--r',(i==6?0:[-3,2,-2,3,-1,2][i]||0)+'deg');p.style.opacity=i&&i==list.length-1?0:'';$('pile').append(p)});
+ await wait(1100);
+ for(let i=0;i<list.length-1;i++){if(id!=run)return;if(i==list.length-2)list[i+1].style.opacity='';list[i].className=i%2?'goR':'goL';await wait(620)}
+ await wait(1500);if(id!=run)return;
+ if(ok[6]){puzzle(id);list[list.length-1].style.opacity=0}
+ await wait(still?300:1900);if(id!=run)return;$('fin').className='say';
+ if(!peek){finDone=true;try{localStorage.setItem('closing-time-fin','1')}catch{}}
+ await wait(2600);if(id!=run)return;$('fin').className='say end';$('bye').focus({preventScroll:true})}
+const endFin=()=>{run++;cancelAnimationFrame(raf);fin=false;$('fin').hidden=true;if(!peek){S=clone(START);H=[]}peek=false;render();showTitle()};
+// 미리 보기: 시작 화면의 제목을 다섯 번 누르거나 주소 끝에 #forever. 진행 기록은 바뀌지 않는다
+const preview=()=>{const a=asked;peek=!ALL();ask();asked=a};
+let taps=0,tapT=0;document.querySelector('#title h1').onclick=()=>{clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;preview()}};
+addEventListener('hashchange',()=>{if(location.hash=='#forever')preview()});
+$('yes').onclick=finale;$('no').onclick=()=>{$('ask').hidden=true;peek=false};$('again').onclick=finale;$('bye').onclick=endFin;
+// 웹소설: 새 화는 novel-3.txt처럼 파일을 더하고 여기에 번호를 적는다
+const EPS=[1,2],txt={};let R={ep:1,fs:18,pos:{}},openEp=0;
+try{const o=JSON.parse(localStorage.getItem('closing-time-read'));if(o&&EPS.includes(o.ep)&&o.pos)R={ep:o.ep,fs:Math.min(26,Math.max(15,+o.fs||18)),pos:o.pos}}catch{}
+const keepR=()=>{if(openEp)R.pos[openEp]=Math.round($('page').scrollTop);try{localStorage.setItem('closing-time-read',JSON.stringify(R))}catch{}};
+async function readEp(n,top){
+ keepR();openEp=0;R.ep=n;$('eps').innerHTML=EPS.map(e=>`<button data-e="${e}" aria-pressed="${e==n}">${e}화</button>`).join('');
+ const pg=$('page');pg.style.setProperty('--fs',R.fs+'px');
+ if(!txt[n]){pg.textContent='불러오는 중';try{const q=await fetch(`novel-${n}.txt`);if(!q.ok)throw 0;txt[n]=(await q.text()).split('\n').filter(Boolean)}catch{if(R.ep==n)pg.textContent='글을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';return}}
+ if(R.ep!=n)return;pg.textContent='';
+ const el=(t,c,s)=>{const o=document.createElement(t);if(c)o.className=c;o.textContent=s;return pg.appendChild(o)};
+ el('h2','',n+'화');for(const s of txt[n])el('p',/^(\*{3}|-{3})$/.test(s)?'brk':/^\[/.test(s)?'msg':/^오[전후] \d/.test(s)?'tm':/^“/.test(s)?'d':/^</.test(s)?'brk':'',/^-{3}$/.test(s)?'***':s);
+ const to=el('div','to','');for(const e of[n-1,n+1])if(EPS.includes(e)){const b=document.createElement('button');b.dataset.e=e;b.textContent=e<n?`이전 ${e}화`:`다음 ${e}화`;to.append(b)}
+ pg.scrollTop=top?0:R.pos[n]||0;openEp=n;if(top)R.pos[n]=0;keepR()}
+const closeBook=()=>{keepR();openEp=0;$('book').hidden=true;document.querySelector('main').inert=false;$('bookb').focus()};
+$('bookb').onclick=()=>{$('book').hidden=false;document.querySelector('main').inert=true;readEp(R.ep);$('page').focus()};
+$('book').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)readEp(+b.dataset.e,!!b.closest('.to'));else if(b.id=='shut')closeBook();
+ else{const p=$('page'),k=p.scrollTop/p.scrollHeight;R.fs=Math.min(26,Math.max(15,R.fs+(b.id=='fsu'?1:-1)));p.style.setProperty('--fs',R.fs+'px');p.scrollTop=k*p.scrollHeight;keepR()}};
+let rT=0;$('page').onscroll=()=>{clearTimeout(rT);rT=setTimeout(()=>{if(openEp)keepR()},300)};
+// 배경 음악: 브라우저가 직접 연주하는 창작 곡. 음은 MIDI 번호, 한 마디는 8박(8분음표)
+const SONG={
+ title:{bpm:76,ch:[[57,64,69,72],[53,60,65,69],[48,55,64,67],[55,62,67,71]],mel:[76,0,74,72,0,69,0,0, 72,0,69,67,0,65,0,0, 67,0,72,74,0,76,0,0, 74,0,71,69,0,67,0,0],pad:.05,arp:.06},
+ night:{bpm:62,ch:[[50,57,62,65],[46,53,62,65],[43,50,58,62],[45,52,61,64]],mel:[0,0,69,0,0,0,65,0, 0,0,0,0,70,0,69,0, 0,0,67,0,0,0,62,0, 0,0,0,0,64,0,61,0],pad:.06,arp:.035,tick:1},
+ tense:{bpm:84,ch:[[38,45,50,53],[38,45,51,54],[36,43,50,53],[37,44,49,52]],mel:[0,0,0,0,74,75,0,0, 0,0,0,0,0,0,74,0, 0,0,0,0,72,74,0,0, 0,0,73,0,0,0,0,0],pad:.075,arp:0,beat:1,tick:1},
+ hope:{bpm:80,ch:[[48,55,64,67],[43,55,62,71],[45,57,64,72],[41,57,65,69]],mel:[67,0,72,0,76,0,74,72, 74,0,71,0,67,0,0,0, 69,0,72,0,76,0,79,76, 77,0,76,74,72,0,0,0],pad:.055,arp:.07},
+ sad:{bpm:56,ch:[[45,52,60,64],[40,52,55,59],[41,53,57,60],[40,52,56,59]],mel:[76,0,0,74,72,0,0,0, 71,0,0,0,67,0,0,0, 69,0,0,72,69,0,0,0, 68,0,0,0,64,0,0,0],pad:.055,arp:.04},
+ end:{bpm:50,ch:[[33,40,45,46],[33,39,45,46],[32,39,44,45],[33,40,45,46]],mel:[0,0,0,0,0,0,0,0, 81,0,0,80,0,0,0,0, 0,0,0,0,0,0,0,0, 0,0,76,0,75,0,0,0],pad:.085,arp:0,beat:1}
+};
+function player(ctx,dest){
+ const hz=n=>440*2**((n-69)/12),out=ctx.createGain(),lp=ctx.createBiquadFilter(),rv=ctx.createConvolver(),wet=ctx.createGain();
+ lp.type='lowpass';lp.frequency.value=3200;wet.gain.value=.5;
+ const L=Math.floor(ctx.sampleRate*2.4),ir=ctx.createBuffer(2,L,ctx.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*(1-i/L)**3}
+ rv.buffer=ir;out.connect(lp);lp.connect(dest);lp.connect(rv);rv.connect(wet);wet.connect(dest);
+ const tone=(type,f,t,len,vol,att,f2)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.05)};
+ const key=(n,t,len,vol)=>{tone('triangle',hz(n),t,len,vol,.008);tone('sine',hz(n)*2.003,t,len*.5,vol*.3,.005)};
+ return{out,bar(m,b,t){const s=SONG[m],e=30/s.bpm,c=s.ch[b%4];
+  for(const n of c){tone('sine',hz(n),t,e*9.5,s.pad,e*2);tone('triangle',hz(n)*1.004,t,e*9.5,s.pad*.35,e*3)}
+  for(let i=0;i<8;i++){const x=t+i*e,k=s.mel[(b%4)*8+i];
+   if(s.arp)key(c[[0,2,1,3,2,1,3,2][i]]+12,x,e*2.4,s.arp);
+   if(k&&(b%8<4||i%4<3))key(k,x,e*4,.12);
+   if(s.tick&&i%2==0)tone('square',i%4?1500:1900,x,.03,.012,.002);
+   if(s.beat&&(i==0||i==1))tone('sine',72,x,.32,i?.2:.3,.01,38)}
+  return e*8}}}
+
+let AC=null,PL,MG,bar=0,at=0,timer=0,now='',atTitle=true,music=true;
+try{music=localStorage.getItem('closing-time-bgm')!=='off'}catch{}
+const mood=()=>{if(fin)return'hope';if(atTitle)return'title';const n=S.n;
+ if(n.startsWith('end:')){const k=n.slice(4);return k=='tunnel'||k=='roof'||k=='light'?'hope':k=='final'||k=='voice'||k=='tyrant'?'end':'sad'}
+ return['turn','hyo','last'].includes(n)||S.fear>=5?'tense':'night'};
+const pump=()=>{const m=mood();
+ if(m!=now){now=m;bar=0;const t=AC.currentTime;if(PL){const o=PL.out;o.gain.setValueAtTime(o.gain.value,t);o.gain.linearRampToValueAtTime(0,t+1.2);setTimeout(()=>o.disconnect(),1600)}PL=player(AC,MG);PL.out.gain.setValueAtTime(0,t);PL.out.gain.linearRampToValueAtTime(1,t+1.5);at=t+.6}
+ if(at<AC.currentTime)at=AC.currentTime+.05;
+ while(at<AC.currentTime+1.2)at+=PL.bar(m,bar++,at)};
+const sound=()=>{$('snd').setAttribute('aria-pressed',music);
+ try{if(music&&!document.hidden){
+   if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=1.9;const cp=AC.createDynamicsCompressor();MG.connect(cp);cp.connect(AC.destination)}
+   AC.resume()?.catch?.(()=>{});if(!timer){pump();timer=setInterval(pump,250)}}
+  else if(AC){clearInterval(timer);timer=0;AC.suspend()?.catch?.(()=>{})}}catch{}};
+$('snd').onclick=()=>{music=!music;try{localStorage.setItem('closing-time-bgm',music?'on':'off')}catch{}sound()};
+$('snd').setAttribute('aria-pressed',music);
+document.addEventListener?.('visibilitychange',()=>{if(AC)sound()});
+globalThis.__bgm={SONG,player};
+const showTitle=()=>{atTitle=true;$('again').hidden=!ALL();$('again').textContent=finDone?'공구방 FOREVER 다시 보기':'마지막 이야기를 연다';if(ALL()&&!finDone&&!asked){clearTimeout(askT);askT=setTimeout(()=>{if(atTitle&&!$('title').hidden)ask()},2200)}const p=H.length>0;$('cont').hidden=!p;$('go').textContent=p?'처음부터 시작':'게임 시작';$('go').className=p?'sub':'';$('title').hidden=false;document.querySelector('main').inert=true};
+const enter=()=>{atTitle=false;sound();$('title').hidden=true;document.querySelector('main').inert=false;render(1)};
+$('go').onclick=()=>{S=clone(START);H=[];enter()};$('cont').onclick=enter;$('home').onclick=showTitle;
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
